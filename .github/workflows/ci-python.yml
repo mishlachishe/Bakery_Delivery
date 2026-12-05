@@ -20,6 +20,7 @@ jobs:
   test-and-build:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         service: [delivery-service, payment-service, notification-service, complaint-service]
     services:

@@ -1,18 +1,29 @@
-import requests
+import sys
+import os
+from unittest.mock import patch, AsyncMock
+from fastapi.testclient import TestClient
 
-BASE_URL = "http://127.0.0.1:8085"
-PAYMENT_URL = "http://127.0.0.1:8084"
+from main import app
 
-def test_send_receipt_e2e():
-    p_res = requests.post(f"{PAYMENT_URL}/api/payments/invoice", json={"orderId": "o-2", "amount": 100})
-    payment_id = p_res.json()["paymentId"]
+client = TestClient(app)
 
-    bad_payload = {"clientId": "c-2", "orderId": "o-2", "paymentId": payment_id, "amount": 100}
-    fail_res = requests.post(f"{BASE_URL}/api/notifications/receipt", json=bad_payload)
-    assert fail_res.status_code == 400
-    assert fail_res.json()["detail"] == "Cannot send receipt for unpaid order"
+@patch("httpx.AsyncClient.get")
+def test_send_receipt_unpaid(mock_get):
+    # Подменяем ответ от payment-service на статус PENDING
+    mock_get.return_value = AsyncMock(status_code=200, json=lambda: {"status": "PENDING"})
 
-    requests.post(f"{PAYMENT_URL}/api/payments/{payment_id}/pay")
+    payload = {"clientId": "c-2", "orderId": "o-2", "paymentId": "pay-123", "amount": 100}
+    response = client.post("/api/notifications/receipt", json=payload)
 
-    good_res = requests.post(f"{BASE_URL}/api/notifications/receipt", json=bad_payload)
-    assert good_res.status_code == 200
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Cannot send receipt for unpaid order"
+
+@patch("httpx.AsyncClient.get")
+def test_send_receipt_paid(mock_get):
+    # Подменяем ответ от payment-service на статус PAID
+    mock_get.return_value = AsyncMock(status_code=200, json=lambda: {"status": "PAID"})
+
+    payload = {"clientId": "c-2", "orderId": "o-2", "paymentId": "pay-123", "amount": 100}
+    response = client.post("/api/notifications/receipt", json=payload)
+
+    assert response.status_code == 200

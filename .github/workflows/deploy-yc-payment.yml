@@ -33,7 +33,7 @@ jobs:
           yc-sa-json-credentials: ${{ secrets.YC_SA_KEY }}
           container-name: payment-service
           folder-id: ${{ secrets.YC_FOLDER_ID }}
-          image: cr.yandex/${{ secrets.YC_REGISTRY_ID }}/payment-service:${{ github.sha }}
+          image-url: cr.yandex/${{ secrets.YC_REGISTRY_ID }}/payment-service:${{ github.sha }}
           service-account-id: ${{ secrets.YC_SA_ID }}
           memory: 512MB
           cores: 1
