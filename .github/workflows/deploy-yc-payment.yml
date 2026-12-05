@@ -28,15 +28,16 @@ jobs:
           docker push $IMAGE_NAME
 
       - name: Deploy to Yandex Serverless Containers
-        uses: yc-actions/yc-sls-container-deploy@v2
+        uses: yc-actions/yc-sls-container-deploy@v5
         with:
           yc-sa-json-credentials: ${{ secrets.YC_SA_KEY }}
           container-name: payment-service
           folder-id: ${{ secrets.YC_FOLDER_ID }}
-          image-url: cr.yandex/${{ secrets.YC_REGISTRY_ID }}/payment-service:${{ github.sha }}
-          service-account-id: ${{ secrets.YC_SA_ID }}
-          memory: 512MB
-          cores: 1
-          core-fraction: 100
-          timeout: 30s
+          revision-image-url: cr.yandex/${{ secrets.YC_REGISTRY_ID }}/payment-service:${{ github.sha }}
+          revision-service-account-id: ${{ secrets.YC_SA_ID }}
+          revision-memory: 512MB
+          revision-cores: 1
+          revision-core-fraction: 100
+          revision-execution-timeout: 30
+          revision-concurrency: 1
           ports: "8000"

@@ -56,9 +56,10 @@ jobs:
       - name: Run tests
         run: |
           cd ${{ matrix.service }}
-          pytest tests/ -v
+          python -m pytest tests/ -v
         env:
           DATABASE_URL: "postgresql://postgres:admin@localhost:5432/bakery_db"
+          PYTHONPATH: .
 
       - name: Build Docker image
         run: |
