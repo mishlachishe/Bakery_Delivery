@@ -9,6 +9,8 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
+
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
 type Order struct {
@@ -108,6 +110,7 @@ func createClient(c *gin.Context) {
 func main() {
 	initDB()
 	r := gin.Default()
+	r.GET("/metrics", gin.WrapH(promhttp.Handler()))
 	r.POST("/api/orders", createOrder)
 	r.GET("/api/orders/:id", getOrder)
 	r.POST("/api/orders/:id/cancel", cancelOrder)
