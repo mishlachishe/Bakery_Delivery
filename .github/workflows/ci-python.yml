@@ -1,0 +1,64 @@
+name: CI - Python Services
+
+on:
+  push:
+    branches: [ main, master, develop ]
+    paths:
+      - 'delivery-service/**'
+      - 'payment-service/**'
+      - 'notification-service/**'
+      - 'complaint-service/**'
+  pull_request:
+    branches: [ main, master, develop ]
+    paths:
+      - 'delivery-service/**'
+      - 'payment-service/**'
+      - 'notification-service/**'
+      - 'complaint-service/**'
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [delivery-service, payment-service, notification-service, complaint-service]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: admin
+          POSTGRES_DB: bakery_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          cd ${{ matrix.service }}
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest httpx
+
+      - name: Run tests
+        run: |
+          cd ${{ matrix.service }}
+          pytest tests/ -v
+        env:
+          DATABASE_URL: "postgresql://postgres:admin@localhost:5432/bakery_db"
+
+      - name: Build Docker image
+        run: |
+          docker build -t ${{ matrix.service }}:${{ github.sha }} ./${{ matrix.service }}

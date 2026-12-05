@@ -1,0 +1,11 @@
+*.exe
+*.out
+*.test
+main
+service
+.git
+.gitignore
+.vscode
+.idea
+*.log
+tmp/

@@ -1,13 +1,13 @@
-FROM golang:1.21-alpine AS builder
+FROM golang:1.23-alpine AS builder
 WORKDIR /app
-COPY go.mod ./
-RUN go mod tidy
+COPY go.mod go.sum ./
+RUN go mod download
 COPY . .
-RUN go build -o main .
+RUN CGO_ENABLED=0 GOOS=linux go build -o /service
 
 FROM alpine:latest
-WORKDIR /app
-COPY --from=builder /app/main .
-# Для order-service EXPOSE 8081, для production-service EXPOSE 8082
-EXPOSE 8082 
-CMD ["./main"]
+RUN apk --no-cache add ca-certificates
+WORKDIR /root/
+COPY --from=builder /service .
+EXPOSE 8082
+CMD ["./service"]
