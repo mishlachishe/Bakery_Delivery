@@ -15,7 +15,7 @@ on:
       - 'payment-service/**'
       - 'notification-service/**'
       - 'complaint-service/**'
-  workflow_dispatch:  # <--- ДОБАВИЛИ ВОТ ЭТУ СТРОКУ
+  workflow_dispatch:
 
 jobs:
   test-and-build:
